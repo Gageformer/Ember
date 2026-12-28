@@ -111,6 +111,9 @@ The file is completely optional — delete it and every default stands. Keys Emb
 | | `480p` | Progressive 480p. **Component or an HDMI adapter only**, composite shows no picture. Every game is shown at the PS1's own proportions. |
 | `deinterlace` | `blend` *(default)* | Only affects `display: 480p`. This is how the PS1's 480i screens are displayed in 480p; weaving creates combing. `blend` softens it creating a more fluid picture. |
 | | `weave` | Every line exactly as the game drew it, but moving things comb. |
+| | `progressive` | The PS1's 480i screens are drawn as true 480p: every line, whole pictures, no blending. The sharpest choice. If a game has issues with this, set `blend` in that game's own `settings.txt`. |
+| `deflicker` | `off` *(default)* | Only affects interlaced output (`display: 480`, or 480i screens with `240`). The picture as the PS1 sent it, so thin lines can flicker up and down. |
+| | `on` | Filters that vertical flicker out of the PS1's 480i screens by mixing each line with the next. Steadier, and a touch softer. |
 | `shading` | `15` *(default)* | The PS1's native 15-bit colour. The accurate choice. |
 | | `24` | Keeps colour at 24-bit, so gradients are smooth where the PS1 would band or dither. The game itself still sees a normal PS1 screen. |
 | | `24d` | `24`, darkened the way 15-bit colour would darken it. Designed for Silent Hill, where `24` makes dark scenes too clear and shows the draw distance in the Otherworld. |
@@ -317,7 +320,9 @@ Ember runs most games at full speed, and this is backed by measurements in testi
 - **Real memory cards.** `memory card` can now save to your real PS2 card, use real PS1 cards, or switch an MMCE to the game's own card. *See the `memory card` setting above.*
 - **Faster in heavy 3D games and movies.** Vigilante 8, Colin McRae Rally 2.0, NHL 99, Rayman and many FMVs run closer to full speed.
 - **Games fixed.** Xenogears' black flashes in battle, Chrono Cross locking up on its naming and status screens, NHL 99's repeating audio, Tekken 2's stretched limbs, missing text in Crash Bash and Need for Speed: Porsche, Jackie Chan Stuntmaster not starting, and Um Jammer Lammy's movies freezing.
-- **Better picture.** 480p is steadier on more TVs, PAL games fill the screen with `480p` on consoles without 576p, and `deflicker` softens 480i shimmer.
+- **True 480p for 480i screens.** With `display: 480p`, `deinterlace: progressive` draws the PS1's 480i screens as full 480p pictures, with no combing or blending.
+- **Steadier 480i.** `deflicker: on` filters out the vertical flicker of 480i screens.
+- **480p on more displays.** The 480p signal now follows Sony's own, and PAL games fill the screen on consoles without 576p.
 - **Another menu combination.** `menu: alt` opens the Ember menu with L2 + R2 + START + D-pad RIGHT.
 - **Launcher display setting.** `display=` in `ember-launcher.cfg` gives the launcher's menu the same picture format as your games.
 - **Cleaner exits.** Exit Game starts larger programs, and internal hard drives are shut down properly.

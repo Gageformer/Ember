@@ -7,7 +7,7 @@
   <meta name="description" content="Ember not working? Common problems and how to fix them.">
   <meta name="theme-color" content="#090b13">
   <link rel="icon" href="favicon.png?v=7" type="image/png">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -101,6 +101,7 @@ FILE "Spyro.bin" BINARY</pre>
     <div class="fix">
       <h3>Where are my saves?</h3>
       <p>In the game's folder, as <code>MC1.vmc</code> and <code>MC2.vmc</code>. To back up a game, copy its folder.</p>
+      <p class="muted small">Using <a href="#cards">real memory cards</a>? Then your saves are on the card.</p>
     </div>
   </section>
 
@@ -108,6 +109,7 @@ FILE "Spyro.bin" BINARY</pre>
     <p class="label">Menu and extras</p>
     <h2>The Ember menu</h2>
     <p>Hold <b>L1 + L2 + R1 + R2 + SELECT + START</b> in a game. The game pauses, and you can reset, exit, power off, change discs or turn cheats on and off.</p>
+    <p class="muted small">Does your game use those buttons itself? Add <code>menu: alt</code> to its <a href="#settings">settings</a>. The menu then opens with <b>L2 + R2 + START + D-pad RIGHT</b>.</p>
 
     <div class="fix">
       <h3>How do I change discs?</h3>
@@ -117,6 +119,15 @@ FILE "Spyro.bin" BINARY</pre>
     <div class="fix">
       <h3>How do I use cheats?</h3>
       <p>Add a <code>Cheats.txt</code> with GameShark codes to the game's folder. Turn them on in <b>Cheats Manager</b>.</p>
+    </div>
+
+    <div class="fix" id="cards">
+      <h3>Can I use my real memory cards?</h3>
+      <p>Yes. Add one of these to your <a href="#settings">settings</a>:</p>
+<pre>memory card: ps2     <span class="dim">PS1 saves on your PS2 card</span>
+memory card: ps1     <span class="dim">a real PS1 card</span>
+memory card: mmce    <span class="dim">SD2PSX and similar, one card per game</span></pre>
+      <p class="muted small">Using an MMCE? Leave it in PS2 mode, Ember switches it for you. For sd2psXtd, firmware 1.4.0 or newer is best.</p>
     </div>
 
     <div class="fix">
@@ -135,7 +146,7 @@ FILE "Spyro.bin" BINARY</pre>
     <p>Make a text file called <code>settings.txt</code> next to <code>ember.elf</code>. Write one setting on each line.</p>
 <pre>display: 480
 controller: auto</pre>
-    <p class="muted small">Want a setting for one game only? Put a <code>settings.txt</code> in that game's folder. All settings work there except <code>display</code>, <code>menu</code>, <code>exit path</code> and <code>debug</code>.</p>
+    <p class="muted small">Want a setting for one game only? Put a <code>settings.txt</code> in that game's folder. All settings work there except <code>display</code>, <code>exit path</code> and <code>debug</code>.</p>
 
     <div class="table-scroll">
       <table>
@@ -144,12 +155,14 @@ controller: auto</pre>
         </thead>
         <tbody>
           <tr><td><code>display</code></td><td><b>480</b>, 240, 480p</td><td>Video mode. 480 works on almost every TV. 240 is best on a CRT.</td></tr>
-          <tr><td><code>deinterlace</code></td><td><b>blend</b>, weave</td><td>Only for 480p. Blend is smoother, weave is exact but can comb.</td></tr>
+          <tr><td><code>deinterlace</code></td><td><b>blend</b>, weave, progressive</td><td>Only for 480p. Blend is smoother, weave is exact but can comb. Progressive is the sharpest.</td></tr>
+          <tr><td><code>deflicker</code></td><td><b>off</b>, on</td><td>Steadies the flicker of 480i screens. A touch softer. Not for 480p.</td></tr>
           <tr><td><code>timing</code></td><td><b>auto</b>, ntsc, pal</td><td>The game's speed clock. Auto follows the game's region.</td></tr>
           <tr><td><code>controller</code></td><td><b>auto</b>, analog, d2a</td><td>How the pad starts. Best set for each game.</td></tr>
           <tr><td><code>dither</code></td><td><b>on</b>, off</td><td>The PS1 dot pattern. On is native, off may look smoother.</td></tr>
           <tr><td><code>shading</code></td><td><b>15</b>, 24, 24d</td><td>24 gives smoother colour. 24d is 24, but darker, for games like Silent Hill.</td></tr>
-          <tr><td><code>menu</code></td><td><b>on</b>, off</td><td>The in-game Ember menu.</td></tr>
+          <tr><td><code>menu</code></td><td><b>on</b>, alt, off</td><td>The in-game Ember menu. Alt uses different buttons to open it.</td></tr>
+          <tr><td><code>memory card</code></td><td><b>vmc</b>, ps2, ps1, mmce</td><td>Where saves go. Vmc is files in the game's folder, the rest are <a href="#cards">real cards</a>.</td></tr>
           <tr><td><code>exit path</code></td><td><b>empty</b>, a path</td><td>Where Exit Game goes. Empty is the PS2 browser. Or give an ELF, like <code>mass:/APPS/OPNPS2LD.ELF</code>.</td></tr>
           <tr><td><code>debug</code></td><td><b>off</b>, on</td><td>Shows the start-up log on the TV. Useful for reports.</td></tr>
         </tbody>

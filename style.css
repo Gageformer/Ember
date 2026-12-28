@@ -175,6 +175,9 @@ section > .label + h2 { margin-top: 10px; }
 /* fewer, wider columns for cards with more text */
 .grid.wide { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
 
+/* never more than two columns, one on phones */
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(max(240px, 40%), 1fr)); }
+
 .card {
   background: var(--card);
   border: 1px solid var(--line);

@@ -4,7 +4,7 @@
 
 Ember is a PS1 emulator that runs on the PS2 itself. You drop it onto a USB stick or storage device of choice, and add the `.cue`/`.bin` files for your games library. This can be launched from whatever homebrew you so choose, and it plays from there.
 
-**Current version: 0.8**
+**Current version: 0.81**
 
 [![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Ember-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/gageformer)
 
@@ -64,7 +64,7 @@ Things to know if you're wiring this up:
 - **Name folders whatever you like.** Ember doesn't care about region tags, brackets or serial numbers.
 - **Do not reset the IOP.** Ember inherits the drivers from its launcher. Ensure you do not reset anything as this will cause issues.
   - Ember reads `bios.bin`, `settings.txt` and your games through the storage drivers your launcher already has loaded (USB, MMCE, HDD etc.). It never loads storage drivers of its own. If the IOP is reset before Ember starts, it can't see its own folder, and you'll land in the BIOS or get a black screen.
-  - Everything else Ember brings itself: its sound module is built into `ember.elf`, and the controller drivers come from the PS2's own ROM. Memory cards are files in the game folder, so no card drivers are needed either.
+  - Everything else Ember brings itself: its sound module is built into `ember.elf`, and the controller drivers come from the PS2's own ROM. Memory cards are files in the game folder by default, so no card drivers are needed either; the real-card modes use the PS2's own ROM card driver or a small card module built into `ember.elf`.
   - Both older-style and newer (iomanX/fileXio) driver setups work. Ember detects which one it's running under.
 - **Pass the full path to `ember.elf` as the first argument (`argv[0]`).** That's how Ember finds its own folder, e.g. `mass:/Ember/ember.elf`. The game name goes after it (`argv[1]`). Most launchers already do this; a custom one that leaves `argv[0]` empty will leave Ember unable to find anything.
 
@@ -81,7 +81,8 @@ If you're building a front-end and have any questions or need something specific
   ember=mass:/EMBER/
   ```
 
-  Other devices: `ata:/EMBER/` (exFAT internal HDD), `hdd0:<partition>:pfs:/EMBER/` (APA/PFS HDD), `mmce?:/EMBER/`, `mx4sio:/EMBER/`, `ilink:/EMBER/`, `mc?:/EMBER/`, `udpbd:/EMBER/`, `udpfs:/EMBER/`. If `ember.elf` is beside the launcher the file is ignored. A ready-to-edit copy with every device listed ships with the launcher: [`ember-launcher.cfg`](launcher/ember-launcher.cfg).
+  Other devices: `ata:/EMBER/` (exFAT internal HDD), `hdd0:<partition>:pfs:/EMBER/` (APA/PFS HDD), `mmce?:/EMBER/`, `mx4sio:/EMBER/`, `ilink:/EMBER/`, `mc?:/EMBER/`, `udpbd:/EMBER/`, `udpfs:/EMBER/`. If `ember.elf` is beside the launcher, the `ember=` lines are ignored. A ready-to-edit copy with every device listed ships with the launcher: [`ember-launcher.cfg`](launcher/ember-launcher.cfg).
+- **Launcher picture.** The menu is shown at 480i (576i on PAL consoles). Add `display=480p` or `display=240` to `ember-launcher.cfg`, beside the launcher, to change it. Games follow `display:` in `settings.txt` instead.
 - **No config?** The launcher searches MMCE first, then USB, the exFAT internal HDD, MX4SIO, i.Link and memory cards for `EMBER/ember.elf` by itself. APA/PFS and network locations always need the config line.
 
 ---
@@ -116,7 +117,7 @@ The file is completely optional — delete it and every default stands. Keys Emb
 | `dither` | `on` *(default)* | The PS1's own dithering, as the games were made to look. |
 | | `off` | Smooth shading without the dither pattern. |
 
-With PAL timing (below), `240`, `480` and `480p` become 288p, 576i and 576p, so a PAL game's full picture is shown rather than squeezed.
+With PAL timing (below), `240`, `480` and `480p` become 288p, 576i and 576p, so a PAL game's full picture is shown rather than squeezed. SCPH-50000 and 70000 consoles have no 576p, so `480p` gives 576i there for PAL games.
 
 `24` and `24d` ask more of the console than `15`. If a game slows down with them, go back to `15`.
 
@@ -141,15 +142,20 @@ With PAL timing (below), `240`, `480` and `480p` become 288p, 576i and 576p, so 
 | Key | Values | What it does |
 |---|---|---|
 | `menu` | `on` *(default)* | The Ember menu is available in game. See [The Ember menu](#the-ember-menu). |
+| | `alt` | The menu opens with **L2 + R2 + START + D-pad RIGHT** instead. For a game whose own soft reset uses the normal combination, such as Parasite Eve II. |
 | | `off` | No menu. Its button combination goes to the game instead. |
 | `exit path` | *(empty, default)* | **Exit Game** in the menu returns to the PS2 browser. |
 | | a full path to an ELF | **Exit Game** starts that program instead, e.g. `mass:/APPS/OPNPS2LD.ELF` or `mc0:/BOOT/BOOT.ELF`. Memory card paths are case-sensitive. If the file can't be read, you go to the browser. |
+| `memory card` | `vmc` *(default)* | `MC1.vmc` and `MC2.vmc` in the game's folder. See [Memory cards](#memory-cards). |
+| | `ps2` | The PS1 saves on your real PS2 memory cards. |
+| | `ps1` | Real PS1 memory cards in the PS2's slots. |
+| | `mmce` | An MMCE left in PS2 mode: switched to this game's own PS1 card. |
 | `debug` | `off` *(default)* | Nothing is shown on screen while Ember starts. |
 | | `on` | The start-up log is shown on the TV. Useful when reporting a problem. |
 
 ### Per-game settings
 
-A `settings.txt` inside a game's own folder overrides the main one for that game. `controller`, `shading`, `timing`, `dither`, and `deinterlace` are read there. `display`, `menu`, `exit path` and `debug` stay one setting for the whole console. For example, put `controller: d2a` in an old digital-only game's folder, and leave everything else alone.
+A `settings.txt` inside a game's own folder overrides the main one for that game. `controller`, `shading`, `timing`, `dither`, `deinterlace`, `deflicker`, `menu` and `memory card` are read there. `display`, `exit path` and `debug` stay one setting for the whole console. For example, put `controller: d2a` in an old digital-only game's folder, and leave everything else alone.
 
 It is recommended to set controller settings per game instead of general. If you put your controller on analog and a game does not support it, you will have to toggle it off or the game may not read input. Similar for D2A (digital 2 analog), you will lose analog functionality in games that have it.
 
@@ -157,7 +163,7 @@ It is recommended to set controller settings per game instead of general. If you
 
 ## The Ember menu
 
-Hold **L1 + L2 + R1 + R2 + SELECT + START** during a game to open the Ember menu. The game pauses while it is open.
+Hold **L1 + L2 + R1 + R2 + SELECT + START** during a game to open the Ember menu. The game pauses while it is open. If the game uses those buttons itself, put `menu: alt` in its [per-game settings](#per-game-settings).
 
 - **Resume Game** — back to the game.
 - **Disc Control** — change discs in a multi-disc game. *See [Multi-disc games](#multi-disc-games).*
@@ -259,6 +265,41 @@ A few things that make this safe to play with:
   Worst case you lose the sharing, never the save.
 - **It's just a folder name** — not a path. `Spyro`, not `games/Spyro`.
 
+### Using your real PS2 memory cards
+
+Put `memory card: ps2` in `settings.txt` (or a game's own settings file) and
+Ember uses the PS1 saves on the PS2 memory cards in the console instead of
+`.vmc` files. The card in PS2 slot 1 is the game's card 1, slot 2 is card 2.
+Saves are written back to the card in the background, in the same format the
+PS2 browser uses, so you can copy them with the browser as usual.
+
+- **One PS1 card's worth per slot.** A PS1 card holds 15 blocks. If a PS2
+  card has more PS1 saves than that, the game sees this game's saves first,
+  then the most recently changed; the rest stay untouched on the card.
+- **Swap cards any time,** as on a PS1: the game sees the change the next time
+  it looks at the card.
+
+### Using real PS1 memory cards
+
+Put `memory card: ps1` in `settings.txt` and Ember uses real PS1 memory
+cards plugged into the PS2's slots: slot 1 is the game's card 1, slot 2 its
+card 2. The card is read into memory in the background when it's found, so
+the game doesn't wait on it, and saves are written back to the card behind
+the game. Swap cards whenever you like, as on a PS1.
+
+### Using an MMCE (SD2PSX and friends)
+
+Put `memory card: mmce` in `settings.txt` and leave your MMCE in **PS2
+mode** as usual. When a game starts, Ember switches the MMCE to PS1 mode and
+to that game's own card: its screen shows the game, and its channel buttons
+give you a fresh card for that game. Games without a serial (homebrew) get
+an ID made from the disc, so they keep their own card too.
+
+- **The MMCE's PS1 game ID setting must be on** (it is by default).
+- **Use sd2psXtd firmware 1.4.0 or newer.** Exit Game then puts the MMCE back
+  in PS2 mode. From 1.5.1 it can also switch back by itself after you reset
+  the console.
+
 ---
 
 ## Where it stands today
@@ -268,6 +309,18 @@ Ember runs most games at full speed, and this is backed by measurements in testi
 - **Spyro & Crash run at full speed** — locked 30fps with room to spare. These were my first two games heavily tested and developed with.
 - **Resident Evil 2 and Silent Hill are playable** and run at or near full speed.
 - **Many more titles have been tested.** Crash Team Racing, Ridge Racer Type 4, Tomb Raider II, Spider-Man, MediEvil, Breath of Fire III and others have all had performance and compatibility work, and most now run at or near full speed. Since the last release, Final Fantasy VIII and IX, Metal Gear Solid and Tekken 3 have had fixes as well. The heaviest scenes in some games can still dip.
+
+---
+
+## What's new in 0.81
+
+- **Real memory cards.** `memory card` can now save to your real PS2 card, use real PS1 cards, or switch an MMCE to the game's own card. *See the `memory card` setting above.*
+- **Faster in heavy 3D games and movies.** Vigilante 8, Colin McRae Rally 2.0, NHL 99, Rayman and many FMVs run closer to full speed.
+- **Games fixed.** Xenogears' black flashes in battle, Chrono Cross locking up on its naming and status screens, NHL 99's repeating audio, Tekken 2's stretched limbs, missing text in Crash Bash and Need for Speed: Porsche, Jackie Chan Stuntmaster not starting, and Um Jammer Lammy's movies freezing.
+- **Better picture.** 480p is steadier on more TVs, PAL games fill the screen with `480p` on consoles without 576p, and `deflicker` softens 480i shimmer.
+- **Another menu combination.** `menu: alt` opens the Ember menu with L2 + R2 + START + D-pad RIGHT.
+- **Launcher display setting.** `display=` in `ember-launcher.cfg` gives the launcher's menu the same picture format as your games.
+- **Cleaner exits.** Exit Game starts larger programs, and internal hard drives are shut down properly.
 
 ---
 
@@ -325,7 +378,7 @@ This has been a personal project of mine I have worked on for a while. I am comp
 ## Thank You
 
 I'd like to give a personal thanks to a few people, as they have helped drastically with the development process.
-Thank you to **zackcage6**, **TwistedZeon**, **chane2k1** and **Peter8Franz** for their help with personally testing & reporting issues. There are many more supporters than just listed here, and even if you're not directly listed I do genuinely appreciate your help provided. I do not want a long list, but want to give some acknowledgement to some who have gone out of their way to help me out.
+Thank you to **zackcage6**, **TwistedZeon**, **chane2k1**, **Peter8Franz**, **neoconzer**, **Jolek** and anyone else who has gone above and beyond to contribute towards this project. There are many more supporters than just listed here, and even if you're not directly listed I do genuinely appreciate your help provided. I do not want a long list, but want to give some acknowledgement to some who have gone out of their way to help me out.
 
 I also owe credit to everyone who has helped with concepts & knowledge regarding the PS2. I have a large background in software development, but there were many learning curves starting on PS2 development that I had to overcome. **NathanNeurotic** was a huge help through this & phenomenal friend throughout the entire process. I appreciate the patience and hospitality of everyone involved.
 
@@ -341,7 +394,7 @@ I'm updating this section just for full transparency. This has been a huge perso
 
 ## License
 
-Ember 0.8 is distributed under the **Ember Licence, Version 1.0** — see
+Ember 0.81 is distributed under the **Ember Licence, Version 1.0** — see
 [`LICENSE.txt`](LICENSE.txt). Earlier beta builds stay under the
 [Ember Public Beta Testing Licence](LICENSE-BETA.txt) they shipped with.
 

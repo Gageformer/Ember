@@ -4,7 +4,7 @@
 
 Ember is a PS1 emulator that runs on the PS2 itself. You drop it onto a USB stick or storage device of choice, and add the `.cue`/`.bin` files for your games library. This can be launched from whatever homebrew you so choose, and it plays from there.
 
-**Current version: 0.81**
+**Current version: 0.812**
 
 [![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Ember-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/gageformer)
 
@@ -315,6 +315,17 @@ Ember runs most games at full speed, and this is backed by measurements in testi
 
 ---
 
+## What's new in 0.812
+
+A quick update to clean up issues from the last release.
+
+- The BIOS freeze affecting some users has been resolved.
+- Exit Game issues have been fixed.
+- Some new graphics corruption issues have been fixed.
+- Slightly reduced input delay.
+
+---
+
 ## What's new in 0.81
 
 - **Real memory cards.** `memory card` can now save to your real PS2 card, use real PS1 cards, or switch an MMCE to the game's own card. *See the `memory card` setting above.*
@@ -399,7 +410,7 @@ I'm updating this section just for full transparency. This has been a huge perso
 
 ## License
 
-Ember 0.81 is distributed under the **Ember Licence, Version 1.0** — see
+Ember 0.812 is distributed under the **Ember Licence, Version 1.0** — see
 [`LICENSE.txt`](LICENSE.txt). Earlier beta builds stay under the
 [Ember Public Beta Testing Licence](LICENSE-BETA.txt) they shipped with.
 
